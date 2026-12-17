@@ -1,0 +1,155 @@
+﻿
+services:
+  # Base de donnÃ©es du microservice d'authentification
+  auth-db:
+    image: mysql:8.4
+    container_name: reunisport_auth_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${AUTH_DB_NAME}
+      MYSQL_USER: ${AUTH_DB_USER}
+      MYSQL_PASSWORD: ${AUTH_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${AUTH_DB_ROOT_PASSWORD}
+    volumes:
+      - auth-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Microservice d'authentification
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: reunisport_auth_service
+    restart: unless-stopped
+    environment:
+      AUTH_DB_HOST: auth-db
+      AUTH_DB_PORT: 3306
+      AUTH_DB_NAME: ${AUTH_DB_NAME}
+      AUTH_DB_USER: ${AUTH_DB_USER}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: 5000
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      CLUB1_USERNAME: ${CLUB1_USERNAME}
+      CLUB1_PASSWORD: ${CLUB1_PASSWORD}
+      CLUB2_USERNAME: ${CLUB2_USERNAME}
+      CLUB2_PASSWORD: ${CLUB2_PASSWORD}
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    expose:
+      - "5000"
+
+  
+  # Base de donnÃ©es du microservice Catalogue
+  catalogue-db:
+    image: mysql:8.4
+    container_name: reunisport_catalogue_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${CATALOGUE_DB_NAME}
+      MYSQL_USER: ${CATALOGUE_DB_USER}
+      MYSQL_PASSWORD: ${CATALOGUE_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${CATALOGUE_DB_ROOT_PASSWORD}
+    volumes:
+      - catalogue-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+ 
+  # Microservice Catalogue
+  catalogue-service:
+    build:
+      context: ./catalogue-service
+      dockerfile: Dockerfile
+    container_name: reunisport_catalogue_service
+    restart: unless-stopped
+    environment:
+      CATALOGUE_DB_HOST: catalogue-db
+      CATALOGUE_DB_PORT: 3306
+      CATALOGUE_DB_NAME: ${CATALOGUE_DB_NAME}
+      CATALOGUE_DB_USER: ${CATALOGUE_DB_USER}
+      CATALOGUE_DB_PASSWORD: ${CATALOGUE_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: 5001
+    depends_on:
+      catalogue-db:
+        condition: service_healthy
+    expose:
+      - "5001"
+
+
+  # Base de donnÃ©es du microservice RÃ©servation
+  reservation-db:
+    image: mysql:8.4
+    container_name: reunisport_reservation_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${RESERVATION_DB_NAME}
+      MYSQL_USER: ${RESERVATION_DB_USER}
+      MYSQL_PASSWORD: ${RESERVATION_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${RESERVATION_DB_ROOT_PASSWORD}
+    volumes:
+      - reservation-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+
+  # Microservice RÃ©servation
+  reservation-service:
+    build:
+      context: ./reservation-service
+      dockerfile: Dockerfile
+    container_name: reunisport_reservation_service
+    restart: unless-stopped
+    environment:
+      RESERVATION_DB_HOST: reservation-db
+      RESERVATION_DB_PORT: 3306
+      RESERVATION_DB_NAME: ${RESERVATION_DB_NAME}
+      RESERVATION_DB_USER: ${RESERVATION_DB_USER}
+      RESERVATION_DB_PASSWORD: ${RESERVATION_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CATALOGUE_SERVICE_URL: http://catalogue-service:5001
+      PORT: 5002
+    depends_on:
+      reservation-db:
+        condition: service_healthy
+      catalogue-service:
+        condition: service_started
+    expose:
+      - "5002"
+ 
+
+
+
+  front:
+    build: ./front
+    container_name: reunisport_front
+    restart: unless-stopped
+
+  gateway:
+    build: ./gateway
+    container_name: reunisport_gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      - front
+      - auth-service
+      - catalogue-service
+      - reservation-service
+    restart: unless-stopped
+volumes:
+  auth-db-data:
+  catalogue-db-data:
+  reservation-db-data:

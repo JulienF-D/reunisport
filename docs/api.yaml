@@ -1,0 +1,147 @@
+﻿openapi: 3.0.3
+info:
+  title: API RéuniSport
+  version: 1.0.0
+  description: API de réservation de matériel sportif.
+servers:
+  - url: http://localhost:8080
+    description: Passerelle locale
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  /api/auth/login:
+    post:
+      summary: Connexion
+      tags: [Authentification]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        "200": { description: Connexion réussie, retourne un JWT }
+        "401": { description: Identifiants incorrects }
+
+  /api/auth/me:
+    get:
+      summary: Informations sur l'utilisateur connecté
+      tags: [Authentification]
+      security:
+        - BearerAuth: []
+      responses:
+        "200": { description: Utilisateur authentifié }
+        "401": { description: Jeton absent ou invalide }
+
+  /api/auth/users:
+    post:
+      summary: Création d'un compte club par un administrateur
+      tags: [Authentification]
+      security:
+        - BearerAuth: []
+      responses:
+        "201": { description: Compte créé }
+        "403": { description: Accès réservé à l'administrateur }
+
+  /api/equipements:
+    get:
+      summary: Liste des équipements actifs
+      tags: [Catalogue]
+      responses:
+        "200": { description: Liste des équipements }
+    post:
+      summary: Ajouter un équipement
+      tags: [Catalogue]
+      security:
+        - BearerAuth: []
+      responses:
+        "201": { description: Équipement créé }
+        "403": { description: Accès réservé à l'administrateur }
+
+  /api/equipements/{id}:
+    get:
+      summary: Consulter un équipement actif
+      tags: [Catalogue]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Équipement trouvé }
+        "404": { description: Équipement absent ou inactif }
+    put:
+      summary: Modifier ou désactiver un équipement
+      tags: [Catalogue]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Équipement modifié }
+        "403": { description: Accès réservé à l'administrateur }
+
+  /api/reservations:
+    get:
+      summary: Liste de toutes les réservations (administrateur)
+      tags: [Réservations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: equipement
+          in: query
+          schema: { type: integer }
+        - name: date
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200": { description: Réservations trouvées }
+        "403": { description: Accès réservé à l'administrateur }
+    post:
+      summary: Créer une réservation (club)
+      tags: [Réservations]
+      security:
+        - BearerAuth: []
+      responses:
+        "201": { description: Réservation créée }
+        "400": { description: Données ou dates invalides }
+        "409": { description: Chevauchement de réservation }
+        "503": { description: Catalogue ou base indisponible }
+
+  /api/reservations/mes:
+    get:
+      summary: Consulter les réservations de son club
+      tags: [Réservations]
+      security:
+        - BearerAuth: []
+      responses:
+        "200": { description: Réservations du club }
+
+  /api/reservations/{id}:
+    delete:
+      summary: Annuler une réservation (club, plus de 48 heures avant)
+      tags: [Réservations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Réservation annulée }
+        "400": { description: Annulation trop tardive ou réservation déjà annulée }
+        "404": { description: Réservation introuvable }

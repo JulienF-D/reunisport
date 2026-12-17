@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RéuniSport</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>RéuniSport</h1>
+    <p>Réservation de matériel sportif</p>
+</header>
+<main>
+    <section>
+        <h2>Connexion</h2>
+        <form id="loginForm">
+            <input id="username" placeholder="Identifiant" required>
+            <input id="password" type="password" placeholder="Mot de passe" required>
+            <button>Se connecter</button>
+        </form>
+        <button id="logout" hidden>Se déconnecter</button>
+        <p id="message"></p>
+    </section>
+    <section>
+
+    <section>
+    <h2>Catalogue des équipements</h2>
+    <button id="loadEquipment">Afficher le catalogue</button>
+    <ul id="equipmentList"></ul>
+</section>
+    <section id="reservationSection" hidden>
+    <h2>Réserver un équipement</h2>
+    <form id="reservationForm">
+        <input id="equipmentId" type="number" placeholder="ID équipement" required>
+        <label>Date et heure de début</label>
+        <input id="startDate" type="datetime-local" required>
+        <label>Date et heure de fin</label>
+        <input id="endDate" type="datetime-local" required>
+        <button>Créer la réservation</button>
+    </form>
+    <p id="message-reservation"></p>
+</section>
+    <section id="myReservations" hidden>
+        <h2>Mes réservations</h2>
+        <button id="loadReservations">Afficher mes réservations</button>
+        <ul id="reservationList"></ul>
+    </section>
+    <section id="adminSection" hidden>
+        <h2>Administration</h2>
+        <button id="loadAllReservations">Toutes les réservations</button>
+        <ul id="adminReservationList"></ul>
+    </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
