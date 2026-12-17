@@ -1,26 +1,33 @@
-﻿# RéuniSport
+# RéuniSport
 
 ## Présentation
-RéuniSport est une application web de gestion et de réservation de matériel sportif destinée aux clubs.
+
+RéuniSport est une application web qui permet aux clubs sportifs de consulter et de réserver du matériel sportif. Un administrateur peut gérer les équipements et les comptes des clubs.
 
 ## Fonctionnalités
-- Connexion et déconnexion des utilisateurs.
-- Consultation publique du catalogue des équipements actifs.
-- Gestion des équipements par l'administrateur.
-- Création de réservations par les clubs.
-- Consultation et annulation des réservations par leur club.
+
+- Connexion et déconnexion.
+- Consultation du catalogue des équipements.
+- Ajout, modification et désactivation des équipements par l'administrateur.
+- Création de comptes clubs.
+- Création et consultation des réservations.
+- Annulation des réservations par les clubs.
 - Consultation et filtrage des réservations par l'administrateur.
 
-## Technologies
-- Frontend : HTML, CSS, JavaScript.
-- Passerelle : Nginx.
-- Backend : Python et Flask.
-- Bases de données : MySQL.
-- Conteneurisation : Docker et Docker Compose.
-- Authentification : JWT et bcrypt.
+## Technologies utilisées
+
+- HTML, CSS et JavaScript pour le frontend.
+- Python et Flask pour les API.
+- MySQL pour les bases de données.
+- Nginx pour la passerelle.
+- Docker et Docker Compose pour les conteneurs.
+- JWT pour l'authentification.
+- bcrypt pour le hachage des mots de passe.
 
 ## Architecture
-L'application est composée de huit conteneurs :
+
+Le projet est composé de 8 conteneurs Docker :
+
 1. gateway
 2. front
 3. auth-service
@@ -30,40 +37,52 @@ L'application est composée de huit conteneurs :
 7. catalogue-db
 8. reservation-db
 
-Le navigateur communique uniquement avec la passerelle gateway. Les services communiquent entre eux sur le réseau Docker.
+Chaque service possède sa propre base de données. Le navigateur communique uniquement avec la passerelle gateway.
 
-## Lancement du projet
-1. Créer le fichier `.env` à partir de `.env.example`.
+## Installation et lancement
+
+1. Créer un fichier `.env` à partir de `.env.example`.
 2. Renseigner les variables d'environnement nécessaires.
-3. Démarrer les conteneurs avec :
+3. Démarrer le projet avec :
 
-`docker compose up -d --build`
+   `docker compose up -d --build`
 
-4. Accéder à l'application : http://localhost:8080
+4. Ouvrir l'application dans le navigateur :
+
+   http://localhost:8080
 
 ## Tests
-Exécuter les tests des règles de réservation :
+
+Pour lancer les tests des règles de réservation :
 
 `docker compose exec reservation-service python /app/test_regles.py`
 
+## Codes HTTP utilisés
+
+| Code | Signification |
+|---|---|
+| 200 | Requête réussie |
+| 201 | Ressource créée |
+| 204 | Succès sans contenu |
+| 400 | Requête invalide |
+| 401 | Utilisateur non authentifié |
+| 403 | Accès interdit |
+| 404 | Ressource introuvable |
+| 409 | Conflit de réservation |
+| 503 | Service indisponible |
+
 ## Documentation
-- API : `docs/api.yaml`
+
+- Documentation des API : `docs/api.yaml`
 - Registre RGPD : `docs/registre-rgpd.md`
 
 ## Sécurité
-Les mots de passe sont hachés avec bcrypt. Les services vérifient les jetons JWT et les rôles. Les bases de données ne sont pas exposées directement sur le poste hôte.
 
-Projet pédagogique RéuniSport.
+- Les mots de passe sont hachés avec bcrypt.
+- Les API protégées vérifient les jetons JWT et les rôles.
+- Les bases de données ne sont pas directement accessibles depuis le poste hôte.
+- Les informations sensibles sont configurées dans le fichier `.env`.
 
+---
 
-Les erreurs HTTP:
-Code	Signification	Exemple dans ton projet
-200	Succès	Connexion ou consultation réussie
-201	Création réussie	Compte ou réservation créé
-204	Succès sans contenu	Annulation réussie
-400	Mauvaise requête	Date invalide
-401	Non authentifié	JWT absent ou invalide
-403	Accès interdit	Un club tente de créer un compte
-404	Introuvable	Équipement inexistant
-409	Conflit	Réservation qui chevauche une autre
-503	Service indisponible	Catalogue en panne
+Projet pédagogique : RéuniSport.
