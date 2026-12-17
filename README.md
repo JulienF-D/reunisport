@@ -54,3 +54,16 @@ Exécuter les tests des règles de réservation :
 Les mots de passe sont hachés avec bcrypt. Les services vérifient les jetons JWT et les rôles. Les bases de données ne sont pas exposées directement sur le poste hôte.
 
 Projet pédagogique RéuniSport.
+
+
+Les erreurs HTTP:
+Code	Signification	Exemple dans ton projet
+200	Succès	Connexion ou consultation réussie
+201	Création réussie	Compte ou réservation créé
+204	Succès sans contenu	Annulation réussie
+400	Mauvaise requête	Date invalide
+401	Non authentifié	JWT absent ou invalide
+403	Accès interdit	Un club tente de créer un compte
+404	Introuvable	Équipement inexistant
+409	Conflit	Réservation qui chevauche une autre
+503	Service indisponible	Catalogue en panne
