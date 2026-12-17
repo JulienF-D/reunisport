@@ -125,3 +125,115 @@ document.getElementById("loadAllReservations").addEventListener("click", async (
         message.textContent = error.message;
     }
 });
+
+
+// ===== ADMIN : CREER UN EQUIPEMENT =====
+document.getElementById("createEquipmentForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const msg = document.getElementById("equipmentAdminMessage");
+
+    try {
+        const data = await api("/api/equipements", {
+            method: "POST",
+            body: JSON.stringify({
+                nom: document.getElementById("newEquipmentName").value,
+                categorie: document.getElementById("newEquipmentCategory").value,
+                description: document.getElementById("newEquipmentDescription").value
+            })
+        });
+
+        msg.textContent = data.message || "Équipement ajouté avec succès.";
+        e.target.reset();
+        document.getElementById("loadAdminEquipment").click();
+    } catch (error) {
+        msg.textContent = error.message;
+    }
+});
+
+
+// ===== ADMIN : AFFICHER LES EQUIPEMENTS =====
+document.getElementById("loadAdminEquipment").addEventListener("click", async () => {
+    const list = document.getElementById("adminEquipmentList");
+
+    try {
+        const data = await api("/api/equipements");
+        list.replaceChildren();
+
+        (data.equipements || data).forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = `${item.id} — ${item.nom} (${item.categorie}) `;
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Modifier";
+
+            editButton.addEventListener("click", () => {
+                document.getElementById("editEquipmentId").value = item.id;
+                document.getElementById("editEquipmentName").value = item.nom;
+                document.getElementById("editEquipmentCategory").value = item.categorie;
+                document.getElementById("editEquipmentDescription").value = item.description || "";
+                document.getElementById("editEquipmentForm").hidden = false;
+            });
+
+            li.appendChild(editButton);
+            list.appendChild(li);
+        });
+    } catch (error) {
+        document.getElementById("equipmentAdminMessage").textContent = error.message;
+    }
+});
+
+
+// ===== ADMIN : ENREGISTRER LES MODIFICATIONS =====
+document.getElementById("editEquipmentForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const id = document.getElementById("editEquipmentId").value;
+    const msg = document.getElementById("editEquipmentMessage");
+
+    try {
+        await api(`/api/equipements/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                nom: document.getElementById("editEquipmentName").value,
+                categorie: document.getElementById("editEquipmentCategory").value,
+                description: document.getElementById("editEquipmentDescription").value
+            })
+        });
+
+        msg.textContent = "Équipement modifié avec succès.";
+        document.getElementById("editEquipmentForm").hidden = true;
+        document.getElementById("loadAdminEquipment").click();
+    } catch (error) {
+        msg.textContent = error.message;
+    }
+});
+
+
+// ===== ADMIN : ANNULER LA MODIFICATION =====
+document.getElementById("cancelEditEquipment").addEventListener("click", () => {
+    document.getElementById("editEquipmentForm").hidden = true;
+});
+
+
+// ===== ADMIN : CREER UN COMPTE CLUB =====
+document.getElementById("createClubForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const msg = document.getElementById("clubAdminMessage");
+
+    try {
+        await api("/api/auth/users", {
+            method: "POST",
+            body: JSON.stringify({
+                username: document.getElementById("newClubUsername").value,
+                password: document.getElementById("newClubPassword").value
+            })
+        });
+
+        msg.textContent = "Compte club créé avec succès.";
+        e.target.reset();
+    } catch (error) {
+        msg.textContent = error.message;
+    }
+});

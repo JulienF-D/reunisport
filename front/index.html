@@ -46,12 +46,49 @@
         <button id="loadReservations">Afficher mes réservations</button>
         <ul id="reservationList"></ul>
     </section>
-    <section id="adminSection" hidden>
-        <h2>Administration</h2>
-        <button id="loadAllReservations">Toutes les réservations</button>
-        <ul id="adminReservationList"></ul>
-    </section>
+
+    
+<section id="adminSection" hidden>
+    <h2>Administration</h2>
+
+    <h3>Créer un équipement</h3>
+    <form id="createEquipmentForm">
+        <input id="newEquipmentName" placeholder="Nom de l'équipement" required>
+        <input id="newEquipmentCategory" placeholder="Catégorie" required>
+        <textarea id="newEquipmentDescription" placeholder="Description"></textarea>
+        <button type="submit">Ajouter l'équipement</button>
+    </form>
+    <p id="equipmentAdminMessage"></p>
+
+    <h3>Modifier un équipement</h3>
+    <button id="loadAdminEquipment">Afficher les équipements à gérer</button>
+    <ul id="adminEquipmentList"></ul>
+
+    <form id="editEquipmentForm" hidden>
+        <input id="editEquipmentId" type="hidden">
+        <input id="editEquipmentName" placeholder="Nom" required>
+        <input id="editEquipmentCategory" placeholder="Catégorie" required>
+        <textarea id="editEquipmentDescription" placeholder="Description"></textarea>
+        <button type="submit">Enregistrer les modifications</button>
+        <button type="button" id="cancelEditEquipment">Annuler</button>
+    </form>
+    <p id="editEquipmentMessage"></p>
+
+    <h3>Créer un compte club</h3>
+    <form id="createClubForm">
+        <input id="newClubUsername" placeholder="Identifiant du club" required>
+        <input id="newClubPassword" type="password" placeholder="Mot de passe" required>
+        <button type="submit">Créer le compte club</button>
+    </form>
+    <p id="clubAdminMessage"></p>
+
+    <h3>Gestion des réservations</h3>
+    <button id="loadAllReservations">Toutes les réservations</button>
+    <ul id="adminReservationList"></ul>
+</section>
 </main>
+
 <script src="app.js"></script>
 </body>
 </html>
+
